@@ -1,0 +1,6 @@
+Booking Channel,BookingChannelID
+CORPORATE,1
+DIRECT,2
+ONLINE (BOOKING),3
+ONLINE (EXPEDIA),4
+WALK-IN,5

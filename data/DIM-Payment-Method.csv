@@ -1,0 +1,4 @@
+Payment Method,PaymentMethodID
+BANK TRANSFER,1
+CASH,2
+CREDIT CARD,3
