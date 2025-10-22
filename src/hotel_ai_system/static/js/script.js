@@ -4,6 +4,10 @@ let chatHistory = {};
 let userData = null;
 let accessibleDomains = [];
 let domainNames = {};
+let currentPeriod = 'this_month';
+let voiceRecognition = null;
+let voiceTranscript = '';
+let dateRange = { min: null, max: null, start: null, end: null };
 
 // Navigation entre pages
 function showPage(pageName) {
@@ -20,6 +24,50 @@ function showPage(pageName) {
 // Popups
 function showPresentation() {
     document.getElementById('presentation-popup').classList.add('active');
+}
+
+// Home interactions
+function scrollToSection(domainKey) {
+    const id = `section-${domainKey}`;
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openRecommendations(domainKey) {
+    const examples = {
+        finance: [
+            "Quel est le RevPAR ce mois-ci par type de chambre ?",
+            "Quels canaux génèrent le plus de marge nette ?",
+            "Tendance ADR vs année dernière ?"
+        ],
+        marketing: [
+            "Conversion par canal la semaine dernière ?",
+            "Quel est le CAC par canal ?",
+            "ROMI de la dernière campagne email ?"
+        ],
+        operations: [
+            "Heures de pic d'arrivée aujourd'hui ?",
+            "Taux de rotation des chambres par étage ?",
+            "Coût opérationnel par invité ?"
+        ],
+        relations_client: [
+            "NPS ce trimestre par nationalité ?",
+            "Taux de résolution des plaintes ?",
+            "Note moyenne par type de chambre ?"
+        ],
+        direction: [
+            "Croissance du revenu MoM ?",
+            "Concentration des revenus (top 10%) ?",
+            "Indice de saisonnalité par mois ?"
+        ],
+         prediction: ["Quelles prévisions d'occupation ?", "Quelles tendances saisonnières ?", "Comment optimiser les revenus futurs ?", "Quels modèles prédictifs utiliser ?"] // Ajouté
+    
+    };
+    const list = examples[domainKey] || [];
+    const content = document.getElementById('reco-content');
+    if (content) content.innerHTML = `<ul>${list.map(q => `<li>${q}</li>`).join('')}</ul>`;
+    const popup = document.getElementById('reco-popup');
+    if (popup) popup.classList.add('active');
 }
 
 function openAIAssistant() {
@@ -163,7 +211,8 @@ function loadDomainButtons() {
         marketing: { name: "Marketing", icon: "📈" },
         operations: { name: "Opérations", icon: "⚙️" },
         relations_client: { name: "Relations Client", icon: "👥" },
-        direction: { name: "Direction", icon: "🎯" }
+        direction: { name: "Direction", icon: "🎯" },
+        prediction: { name: "Prédiction", icon: "🔮" }
     };
     
     const container = document.getElementById('domain-buttons');
@@ -224,6 +273,12 @@ function loadDomainDashboard(domain) {
             icon: "🎯",
             description: "Dashboard Direction - Vue d'ensemble de l'hôtel",
             powerbiUrl: "https://app.powerbi.com/reportEmbed?reportId=3c812db6-92a0-4821-ba13-70e9715b65fd&autoAuth=true&ctid=604f1a96-cbe8-43f8-abbf-f8eaf5d85730"
+        },
+          prediction: { 
+            name: "Prédiction", 
+            icon: "🔮",
+            description: "Dashboard Prédiction - Modèles prédictifs et analyses avancées",
+            powerbiUrl: "" // Laissez vide ou mettez une URL Power BI si disponible
         }
     };
     
@@ -234,7 +289,65 @@ function loadDomainDashboard(domain) {
         document.getElementById('powerbi-description').textContent = domainInfo.description;
         document.getElementById('powerbi-frame').src = domainInfo.powerbiUrl;
         document.getElementById('current-domain').textContent = domainInfo.name;
+
+        if (domain === 'prediction') {
+            loadPredictionDashboard();
+        } else {
+            // Réafficher l'iframe Power BI pour les autres domaines
+            const powerbiFrame = document.getElementById('powerbi-frame');
+            powerbiFrame.style.display = 'block';
+            powerbiFrame.src = domainInfo.powerbiUrl;
+            
+            // Cacher le contenu prediction s'il existe
+            const predictionContainer = document.getElementById('prediction-container');
+            if (predictionContainer) {
+                predictionContainer.style.display = 'none';
+            }
+        }
+
+        // v2: thèmes par domaine
+        applyDomainTheme(domain);
+        // v2: alertes + suggestions
+        refreshAlerts();
+        showSuggestions();
     }
+}
+
+function loadPredictionDashboard() {
+    document.getElementById('dashboard-title').textContent = `🔮 Dashboard Prédiction`;
+    document.getElementById('powerbi-description').textContent = "Dashboard Prédiction - Modèles prédictifs et analyses avancées";
+    document.getElementById('current-domain').textContent = "Prédiction";
+    
+    // Cacher l'iframe Power BI et afficher les images
+    const powerbiFrame = document.getElementById('powerbi-frame');
+    powerbiFrame.style.display = 'none';
+    
+    // Créer ou mettre à jour le contenu pour les images
+    let predictionContainer = document.getElementById('prediction-container');
+    if (!predictionContainer) {
+        predictionContainer = document.createElement('div');
+        predictionContainer.id = 'prediction-container';
+        predictionContainer.className = 'prediction-container';
+        powerbiFrame.parentNode.insertBefore(predictionContainer, powerbiFrame);
+    }
+    
+    predictionContainer.innerHTML = `
+        <div class="prediction-content">
+            <h3>Modèles Prédictifs</h3>
+            <div class="prediction-images">
+                <div class="prediction-image-card">
+                    <h4>Prédiction d'Occupation</h4>
+                    <img src="/static/images/test1.png" alt="Prédiction d'occupation">
+                    <p>Modèle de prévision du taux d'occupation</p>
+                </div>
+                <div class="prediction-image-card">
+                    <h4>Analyse des Revenus</h4>
+                    <img src="/static/images/predict2.png" alt="Prédiction des revenus">
+                    <p>Prévisions des revenus et tendances</p>
+                </div>
+            </div>
+        </div>
+    `;
 }
 
 function updateAIAssistantHeader() {
@@ -243,7 +356,8 @@ function updateAIAssistantHeader() {
         marketing: { name: "Marketing", icon: "📈" },
         operations: { name: "Opérations", icon: "⚙️" },
         relations_client: { name: "Relations Client", icon: "👥" },
-        direction: { name: "Direction", icon: "🎯" }
+        direction: { name: "Direction", icon: "🎯" },
+        prediction: { name: "Prédiction", icon: "🔮" }
     };
     
     const domainInfo = domains[currentDomain];
@@ -283,7 +397,7 @@ document.getElementById('chat-form').addEventListener('submit', async function(e
         const result = await response.json();
         
         if (result.success) {
-            addChatMessage('assistant', result.response);
+            addChatMessage('assistant', sanitizeAssistantContent(result.response));
         } else {
             addChatMessage('assistant', '❌ Erreur: ' + result.error);
         }
@@ -322,7 +436,8 @@ function loadChatHistory() {
             marketing: { name: "Marketing", icon: "📈" },
             operations: { name: "Opérations", icon: "⚙️" },
             relations_client: { name: "Relations Client", icon: "👥" },
-            direction: { name: "Direction", icon: "🎯" }
+            direction: { name: "Direction", icon: "🎯" },
+            prediction: { name: "Prédiction", icon: "🔮" } 
         };
         
         const domainInfo = domains[currentDomain];
@@ -401,4 +516,174 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     });
+
+    // v2 voice: init recognition if available
+    if ('webkitSpeechRecognition' in window) {
+        voiceRecognition = new webkitSpeechRecognition();
+        voiceRecognition.lang = 'fr-FR';
+        voiceRecognition.continuous = false;
+        voiceRecognition.interimResults = false;
+        voiceRecognition.onresult = (event) => {
+            voiceTranscript = event.results[0][0].transcript;
+            const prev = document.getElementById('voice-preview');
+            if (prev) prev.textContent = voiceTranscript;
+        };
+    } else {
+        const btn = document.getElementById('voice-chat-btn');
+        if (btn) btn.style.display = 'none';
+    }
 });
+
+
+// KPIs UI removed per request
+
+
+// ----------------------
+// v2: Alertes dynamiques
+// ----------------------
+async function refreshAlerts() {
+    try {
+        const params = new URLSearchParams({ domain: currentDomain });
+        if (currentPeriod) params.set('period', currentPeriod);
+        if (dateRange.start && dateRange.end) { params.set('start_date', dateRange.start); params.set('end_date', dateRange.end); }
+        const res = await fetch(`/api/alerts?${params.toString()}`);
+        const data = await res.json();
+        const banner = document.getElementById('alert-banner');
+        if (!banner) return;
+        if (data.success && data.alerts && data.alerts.length > 0) {
+            banner.style.display = 'block';
+            banner.innerHTML = data.alerts.map(a => `<span class="alert-${a.type}">${a.message}</span>`).join(' | ');
+        } else {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+        }
+    } catch (e) {
+        console.error('Erreur alerts', e);
+    }
+}
+
+
+// Time filters UI removed per request
+
+// Metadata filters UI removed per request
+
+
+// ----------------------
+// v2: Export
+// ----------------------
+function setupExportButtons() {
+    const container = document.getElementById('export-buttons');
+    if (!container) return;
+    container.innerHTML = '';
+    const pdfBtn = document.createElement('button');
+    pdfBtn.textContent = '📄 Export PDF';
+    pdfBtn.className = 'export-btn';
+    pdfBtn.onclick = exportToPDF;
+    container.appendChild(pdfBtn);
+}
+
+async function exportToPDF() {
+    try {
+        const res = await fetch('/api/export/pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ domain: currentDomain, period: currentPeriod, includeCharts: true, includeAIInsights: true })
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rapport-${currentDomain}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    } catch (e) {
+        console.error('Erreur export PDF', e);
+    }
+}
+
+
+// ----------------------
+// v2: Voice chat popup controls
+// ----------------------
+function openVoicePopup() {
+    const popup = document.getElementById('voice-popup');
+    if (popup) popup.classList.add('active');
+}
+
+
+function voiceStart() {
+    if (voiceRecognition) {
+        voiceTranscript = '';
+        const prev = document.getElementById('voice-preview');
+        if (prev) prev.textContent = '(enregistrement...)';
+        voiceRecognition.start();
+    }
+}
+
+function voiceStop() {
+    if (voiceRecognition) {
+        voiceRecognition.stop();
+    }
+}
+
+function voiceNext() {
+    if (!voiceTranscript) return;
+    const input = document.getElementById('chat-input');
+    input.value = voiceTranscript;
+    document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+    closePopup('voice-popup');
+    openAIAssistant();
+}
+
+// ----------------------
+// v2: Sanitize assistant content
+// ----------------------
+function sanitizeAssistantContent(content) {
+    try {
+        return String(content)
+            .replace(/np\.float64\(([^)]+)\)/g, '$1')
+            .replace(/Timestamp\('([^']+)'\)/g, '$1');
+    } catch (e) {
+        return content;
+    }
+}
+
+// ----------------------
+// v2: Domain themes
+// ----------------------
+function applyDomainTheme(domain) {
+    const themes = {
+        finance: { primary: '#28a745', secondary: '#20c997' },
+        marketing: { primary: '#007bff', secondary: '#6f42c1' },
+        operations: { primary: '#fd7e14', secondary: '#ffc107' },
+        relations_client: { primary: '#e83e8c', secondary: '#6f42c1' },
+        direction: { primary: '#6c757d', secondary: '#495057' }
+    };
+    const t = themes[domain] || { primary: '#667eea', secondary: '#764ba2' };
+    document.documentElement.style.setProperty('--primary-color', t.primary);
+    document.documentElement.style.setProperty('--secondary-color', t.secondary);
+}
+
+// ----------------------
+// v2: Suggestions banner
+// ----------------------
+async function showSuggestions() {
+    try {
+        const res = await fetch(`/api/suggestions?domain=${encodeURIComponent(currentDomain)}`);
+        const data = await res.json();
+        document.querySelectorAll('.ai-suggestion-banner').forEach(n => n.remove());
+        if (data.success && data.suggestions && data.suggestions.length > 0) {
+            const s = data.suggestions[0];
+            const banner = document.createElement('div');
+            banner.className = 'ai-suggestion-banner';
+            banner.innerHTML = `<div class="suggestion-content"><span class="ai-icon">🤖</span><span class="suggestion-text">${s.message}</span><button onclick="dismissSuggestion(this)">OK</button></div>`;
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 12000);
+        }
+    } catch (e) {
+        console.warn('suggestions error', e);
+    }
+}
+function dismissSuggestion(btn){ btn.closest('.ai-suggestion-banner')?.remove(); }

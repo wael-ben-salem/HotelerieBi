@@ -38,7 +38,8 @@ DOMAINS = {
     "marketing": {"name": "Marketing", "icon": "📈", "color": "#4ECDC4", "powerbi_url": "https://app.powerbi.com/reportEmbed?reportId=marketing_report_id"},
     "operations": {"name": "Opérations", "icon": "⚙️", "color": "#45B7D1", "powerbi_url": "https://app.powerbi.com/reportEmbed?reportId=operations_report_id"},
     "relations_client": {"name": "Relations Client", "icon": "👥", "color": "#96CEB4", "powerbi_url": "https://app.powerbi.com/reportEmbed?reportId=client_report_id"},
-    "direction": {"name": "Direction", "icon": "🎯", "color": "#FECA57", "powerbi_url": "https://app.powerbi.com/reportEmbed?reportId=direction_report_id"}
+    "direction": {"name": "Direction", "icon": "🎯", "color": "#FECA57", "powerbi_url": "https://app.powerbi.com/reportEmbed?reportId=direction_report_id"},
+"prediction": {"name": "Prédiction", "icon": "🔮", "color": "#9B59B6", "powerbi_url": ""}
 }
 
 # Stockage de session (en production, utiliser Redis ou database)
@@ -125,7 +126,7 @@ async def dashboard(request: Request, session_id: str = None):
         'operations': 'Opérations',
         'relations_client': 'Relations Client',
         'direction': 'Direction',
-        'prediction' : 'Prediction'
+        'prediction': 'Prédiction' 
     }
     
     return templates.TemplateResponse("index.html", {
