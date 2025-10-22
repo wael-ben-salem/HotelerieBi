@@ -1,4 +1,4 @@
-Hotel AI System V3.0 🏨
+Hotel AI System 🏨
 Système Multi-Assistants IA pour l'Hôtellerie
 <p align="center"> <img src="src/hotel_ai_system/static/images/Brown.pdf" alt="Présentation Hôtel" width="600"> </p>
 📊 Modélisation des Données et Architecture KPI
@@ -249,7 +249,7 @@ Windows (.bat) :
 
 batch
 @echo off
-echo Démarrage du système Hotel AI V3.0...
+echo Démarrage du système Hotel AI ...
 start cmd /k "python -m uvicorn src.api.main_multi_assistants:app --reload --host 0.0.0.0 --port 8000"
 timeout /t 5
 start cmd /k "python -m uvicorn src.hotel_ai_system.main:app --reload --host 0.0.0.0 --port 8002"
@@ -484,26 +484,6 @@ Consulter les logs de la console navigateur (F12)
 
 Tester l'API directement via http://localhost:8000/docs
 
-📈 Améliorations Futures
-Intégration de modèles LLM avancés (GPT-4, Claude, etc.)
-
-Export des rapports en PDF/Excel automatisé
-
-Notifications en temps réel pour les KPIs critiques
-
-API de webhooks pour intégrations externes
-
-Authentification OAuth2 avec providers externes
-
-Base de données persistante (PostgreSQL/MongoDB)
-
-Tests automatisés et CI/CD
-
-Dashboard mobile optimisé
-
-Analyse prédictive et machine learning
-
-Intégration CRM et autres systèmes
 
 🤝 Contribution au Projet
 Structure des Fichiers
@@ -518,6 +498,9 @@ dataset/
 │   ├── hotel_ai_system/   # Frontend FastAPI
 │   └── utils/             # Utilitaires
 └── requirements.txt
+└── Projet-BI.pbix
+└── README.md
+
 Standards de Code
 Utiliser Black pour le formatting
 
@@ -538,11 +521,8 @@ Tester les assistants individuellement via l'interface
 Vérifier la configuration des URLs PowerBI
 
 Canaux de Support
-📧 Email : support@hotel-ai-system.com
+📧 Email : waelbensalem02@gmail.com
 
-🐛 Issues : GitHub Issues
-
-📚 Documentation : Wiki du projet
 
 🏆 Fonctionnalités Avancées
 🎤 Interface Vocale
@@ -572,7 +552,7 @@ Protection CSRF
 
 Validation des données
 
-Hotel AI System V3.0 - 🏨✨
+Hotel AI System - 🏨✨
 Intelligence Artificielle Multi-Domaines pour l'Hôtellerie Moderne
 
 Développé avec ❤️ pour révolutionner la gestion hôtelière grâce à l'IA
